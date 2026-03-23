@@ -313,7 +313,7 @@ impl<'a> Chunks<'a> {
                 Err(ReadError::Reset(error_code))
             }
             RecvState::Recv { size } => {
-                if size == Some(rs.end) && rs.assembler.bytes_read() == rs.end {
+                if size <= Some(rs.end) && rs.assembler.bytes_read() == rs.end {
                     let state = mem::replace(&mut self.state, ChunksState::Finished);
                     // At this point if we have `rs` self.state must be `ChunksState::Readable`
                     let recv = match state {
