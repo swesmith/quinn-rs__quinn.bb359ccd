@@ -142,29 +142,11 @@ impl UdpSocketState {
                 libc::IP_PMTUDISC_PROBE,
             )?;
 
-            if is_ipv4 {
-                set_socket_option(&*io, libc::IPPROTO_IP, libc::IP_PKTINFO, OPTION_ON)?;
-            } else {
-                // Set `may_fragment` to `true` if this option is not supported on the platform.
-                may_fragment |= !set_socket_option_supported(
-                    &*io,
-                    libc::IPPROTO_IPV6,
-                    libc::IPV6_MTU_DISCOVER,
-                    libc::IPV6_PMTUDISC_PROBE,
-                )?;
-            }
+        
         }
         #[cfg(any(target_os = "freebsd", apple))]
         {
-            if is_ipv4 {
-                // Set `may_fragment` to `true` if this option is not supported on the platform.
-                may_fragment |= !set_socket_option_supported(
-                    &*io,
-                    libc::IPPROTO_IP,
-                    libc::IP_DONTFRAG,
-                    OPTION_ON,
-                )?;
-            }
+        
         }
         #[cfg(any(bsd, apple, solarish))]
         // IP_RECVDSTADDR == IP_SENDSRCADDR on FreeBSD
