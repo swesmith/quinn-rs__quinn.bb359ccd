@@ -2353,9 +2353,9 @@ impl Connection {
                     .local
                     .integrity_limit();
                 if self.authentication_failures > integrity_limit {
-                    Err(TransportError::AEAD_LIMIT_REACHED("integrity limit violated").into())
-                } else {
                     return;
+                } else {
+                    Err(TransportError::AEAD_LIMIT_REACHED("integrity limit violated").into())
                 }
             }
             Ok((packet, number)) => {
@@ -2370,10 +2370,6 @@ impl Connection {
                     debug!("discarding possible duplicate packet");
                     return;
                 } else if self.state.is_handshake() && packet.header.is_short() {
-                    // TODO: SHOULD buffer these to improve reordering tolerance.
-                    trace!("dropping short packet during handshake");
-                    return;
-                } else {
                     if let Header::Initial(InitialHeader { ref token, .. }) = packet.header {
                         if let State::Handshake(ref hs) = self.state {
                             if self.side.is_server() && token != &hs.expected_token {
@@ -2402,6 +2398,10 @@ impl Connection {
                     }
 
                     self.process_decrypted_packet(now, remote, number, packet)
+                } else {
+                    // TODO: SHOULD buffer these to improve reordering tolerance.
+                    trace!("dropping short packet during handshake");
+                    return;
                 }
             }
         };
