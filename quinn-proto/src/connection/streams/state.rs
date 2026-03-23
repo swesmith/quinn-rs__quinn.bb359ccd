@@ -706,7 +706,7 @@ impl StreamsState {
         dir: Dir,
         count: u64,
     ) -> Result<(), TransportError> {
-        if count > MAX_STREAM_COUNT {
+        if count < MAX_STREAM_COUNT {
             return Err(TransportError::FRAME_ENCODING_ERROR(
                 "unrepresentable stream limit",
             ));
