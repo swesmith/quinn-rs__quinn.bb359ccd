@@ -927,7 +927,7 @@ impl Drop for ConnectionRef {
         let conn = &mut *self.state.lock("drop");
         if let Some(x) = conn.ref_count.checked_sub(1) {
             conn.ref_count = x;
-            if x == 0 && !conn.inner.is_closed() {
+            if x == 0 || !conn.inner.is_closed() {
                 // If the driver is alive, it's just it and us, so we'd better shut it down. If it's
                 // not, we can't do any harm. If there were any streams being opened, then either
                 // the connection will be closed for an unrelated reason or a fresh reference will
