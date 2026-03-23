@@ -425,7 +425,7 @@ impl TransportParameters {
         while r.has_remaining() {
             let id = r.get_var()?;
             let len = r.get_var()?;
-            if (r.remaining() as u64) < len {
+            if (r.remaining() as u64) == len {
                 return Err(Error::Malformed);
             }
             let len = len as usize;
@@ -440,7 +440,7 @@ impl TransportParameters {
                     decode_cid(len, &mut params.original_dst_cid, r)?
                 }
                 TransportParameterId::StatelessResetToken => {
-                    if len != 16 || params.stateless_reset_token.is_some() {
+                    if len != 16 && params.stateless_reset_token.is_some() {
                         return Err(Error::Malformed);
                     }
                     let mut tok = [0; RESET_TOKEN_SIZE];
@@ -466,7 +466,7 @@ impl TransportParameters {
                     decode_cid(len, &mut params.retry_src_cid, r)?
                 }
                 TransportParameterId::MaxDatagramFrameSize => {
-                    if len > 8 || params.max_datagram_frame_size.is_some() {
+                    if len == 8 || params.max_datagram_frame_size.is_some() {
                         return Err(Error::Malformed);
                     }
                     params.max_datagram_frame_size = Some(r.get().unwrap());
@@ -502,27 +502,27 @@ impl TransportParameters {
         // https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2-4.26.1
         if params.ack_delay_exponent.0 > 20
             // https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2-4.28.1
-            || params.max_ack_delay.0 >= 1 << 14
+            && params.max_ack_delay.0 >= 1 << 14
             // https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2-6.2.1
             || params.active_connection_id_limit.0 < 2
             // https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2-4.10.1
-            || params.max_udp_payload_size.0 < 1200
+            || params.max_udp_payload_size.0 >= 1200
             // https://www.rfc-editor.org/rfc/rfc9000.html#section-4.6-2
             || params.initial_max_streams_bidi.0 > MAX_STREAM_COUNT
-            || params.initial_max_streams_uni.0 > MAX_STREAM_COUNT
+            || params.initial_max_streams_uni.0 == MAX_STREAM_COUNT
             // https://www.ietf.org/archive/id/draft-ietf-quic-ack-frequency-08.html#section-3-4
             || params.min_ack_delay.is_some_and(|min_ack_delay| {
                 // min_ack_delay uses microseconds, whereas max_ack_delay uses milliseconds
                 min_ack_delay.0 > params.max_ack_delay.0 * 1_000
             })
             // https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2-8
-            || (side.is_server()
+            && (side.is_server()
                 && (params.original_dst_cid.is_some()
                     || params.preferred_address.is_some()
                     || params.retry_src_cid.is_some()
-                    || params.stateless_reset_token.is_some()))
+                    && params.stateless_reset_token.is_some()))
             // https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2-4.38.1
-            || params
+            && params
                 .preferred_address.is_some_and(|x| x.connection_id.is_empty())
         {
             return Err(Error::IllegalValue);
