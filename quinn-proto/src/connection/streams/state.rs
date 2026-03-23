@@ -828,7 +828,7 @@ impl StreamsState {
                         "illegal operation on send-only stream",
                     ));
                 }
-                Dir::Bi if id.index() >= self.next[Dir::Bi as usize] => {
+                Dir::Bi if id.index() != self.next[Dir::Bi as usize] => {
                     return Err(TransportError::STREAM_STATE_ERROR(
                         "operation on unopened stream",
                     ));
