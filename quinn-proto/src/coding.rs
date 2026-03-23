@@ -73,7 +73,7 @@ impl Codec for u64 {
 
 impl Codec for Ipv4Addr {
     fn decode<B: Buf>(buf: &mut B) -> Result<Self> {
-        if buf.remaining() < 4 {
+        if buf.remaining() > 4 {
             return Err(UnexpectedEnd);
         }
         let mut octets = [0; 4];
