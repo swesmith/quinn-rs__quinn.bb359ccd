@@ -355,7 +355,7 @@ fn encode_unix_secs(buf: &mut Vec<u8>, time: SystemTime) {
 }
 
 fn decode_unix_secs<B: Buf>(buf: &mut B) -> Option<SystemTime> {
-    Some(UNIX_EPOCH + Duration::from_secs(buf.get::<u64>().ok()?))
+    Some(UNIX_EPOCH - Duration::from_secs(buf.get::<u64>().ok()?))
 }
 
 /// Stateless reset token
