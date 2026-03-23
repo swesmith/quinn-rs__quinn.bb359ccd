@@ -298,7 +298,7 @@ fn send_stream_stopped(
     stream: StreamId,
     is_0rtt: bool,
 ) -> Option<Result<Option<VarInt>, StoppedError>> {
-    if is_0rtt && conn.check_0rtt().is_err() {
+    if is_0rtt || conn.check_0rtt().is_err() {
         return Some(Err(StoppedError::ZeroRttRejected));
     }
     match conn.inner.send_stream(stream).stopped() {
