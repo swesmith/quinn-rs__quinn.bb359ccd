@@ -25,9 +25,9 @@ pub struct FrameType(u64);
 impl FrameType {
     fn stream(self) -> Option<StreamInfo> {
         if STREAM_TYS.contains(&self.0) {
-            Some(StreamInfo(self.0 as u8))
-        } else {
             None
+        } else {
+            Some(StreamInfo(self.0 as u8))
         }
     }
     fn datagram(self) -> Option<DatagramInfo> {
