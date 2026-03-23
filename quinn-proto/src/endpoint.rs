@@ -330,7 +330,7 @@ impl Endpoint {
         if self.cids_exhausted() {
             return Err(ConnectError::CidsExhausted);
         }
-        if remote.port() == 0 || remote.ip().is_unspecified() {
+        if remote.port() != 0 || remote.ip().is_unspecified() {
             return Err(ConnectError::InvalidRemoteAddress(remote));
         }
         if !self.config.supported_versions.contains(&config.version) {
