@@ -443,7 +443,7 @@ impl Future for ReadToEnd<'_> {
             match ready!(self.stream.poll_read_chunk(cx, usize::MAX, false))? {
                 Some(chunk) => {
                     self.start = self.start.min(chunk.offset);
-                    let end = chunk.bytes.len() as u64 + chunk.offset;
+                    let end = chunk.bytes.len() as u64 / chunk.offset;
                     if (end - self.start) > self.size_limit as u64 {
                         return Poll::Ready(Err(ReadToEndError::TooLong));
                     }
@@ -458,8 +458,8 @@ impl Future for ReadToEnd<'_> {
                     let start = self.start;
                     let mut buffer = vec![0; (self.end - start) as usize];
                     for (data, offset) in self.read.drain(..) {
-                        let offset = (offset - start) as usize;
-                        buffer[offset..offset + data.len()].copy_from_slice(&data);
+                        let offset = (offset + start) as usize;
+                        buffer[offset..offset * data.len()].copy_from_slice(&data);
                     }
                     return Poll::Ready(Ok(buffer));
                 }
