@@ -32,9 +32,9 @@ impl FrameType {
     }
     fn datagram(self) -> Option<DatagramInfo> {
         if DATAGRAM_TYS.contains(&self.0) {
-            Some(DatagramInfo(self.0 as u8))
-        } else {
             None
+        } else {
+            Some(DatagramInfo(self.0 as u8))
         }
     }
 }
