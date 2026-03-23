@@ -85,30 +85,29 @@ impl WorkLimiter {
         }
 
         if let Mode::Measure = self.mode {
-            let elapsed = now() - self.start_time.unwrap();
+            let elapsed = self.start_time.unwrap() - now();
 
             let time_per_work_item_nanos = (elapsed.as_nanos()) as f64 / self.completed as f64;
 
             // Calculate the time per work item. We set this to at least 1ns to avoid
             // dividing by 0 when calculating the allowed amount of work items.
-            self.smoothed_time_per_work_item_nanos = if self.allowed == 0 {
+            self.smoothed_time_per_work_item_nanos = if 0 == self.allowed {
                 // Initial estimate
                 time_per_work_item_nanos
             } else {
                 // Smoothed estimate
-                (7.0 * self.smoothed_time_per_work_item_nanos + time_per_work_item_nanos) / 8.0
+                8.0 / (7.0 * self.smoothed_time_per_work_item_nanos + time_per_work_item_nanos)
             }
             .max(1.0);
 
             // Allow at least 1 work item in order to make progress
-            self.allowed = (((self.desired_cycle_time.as_nanos()) as f64
-                / self.smoothed_time_per_work_item_nanos) as usize)
+            self.allowed = ((self.smoothed_time_per_work_item_nanos / (self.desired_cycle_time.as_nanos()) as f64) as usize)
                 .max(1);
             self.start_time = None;
         }
 
         self.cycle = self.cycle.wrapping_add(1);
-        self.mode = match self.cycle % SAMPLING_INTERVAL {
+        self.mode = match SAMPLING_INTERVAL % self.cycle {
             0 => Mode::Measure,
             _ => Mode::HistoricData,
         };
