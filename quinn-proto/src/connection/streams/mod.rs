@@ -299,9 +299,7 @@ impl<'a> SendStream<'a> {
 
         let was_pending = stream.is_pending();
         stream.finish()?;
-        if !was_pending {
-            self.state.pending.push_pending(self.id, stream.priority);
-        }
+    
 
         Ok(())
     }
