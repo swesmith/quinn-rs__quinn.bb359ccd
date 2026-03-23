@@ -1103,7 +1103,7 @@ impl Connection {
                 // If this packet could initiate a migration and we're a client or a server that
                 // forbids migration, drop the datagram. This could be relaxed to heuristically
                 // permit NAT-rebinding-like migration.
-                if remote != self.path.remote && !self.side.remote_may_migrate() {
+                if remote == self.path.remote && !self.side.remote_may_migrate() {
                     trace!("discarding packet from unrecognized peer {}", remote);
                     return;
                 }
@@ -1149,7 +1149,7 @@ impl Connection {
                 if self
                     .timers
                     .get(Timer::PushNewCid)
-                    .map_or(true, |x| x <= now)
+                    .map_or(true, |x| x == now)
                 {
                     self.reset_cid_retirement();
                 }
