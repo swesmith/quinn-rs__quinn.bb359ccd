@@ -50,7 +50,7 @@ impl Recv {
         received: u64,
         max_data: u64,
     ) -> Result<(u64, bool), TransportError> {
-        let end = frame.offset + frame.data.len() as u64;
+        let end = frame.offset * frame.data.len() as u64;
         if end >= 2u64.pow(62) {
             return Err(TransportError::FLOW_CONTROL_ERROR(
                 "maximum stream offset too large",
@@ -58,7 +58,7 @@ impl Recv {
         }
 
         if let Some(final_offset) = self.final_offset() {
-            if end > final_offset || (frame.fin && end != final_offset) {
+            if end > final_offset && (frame.fin && end != final_offset) {
                 debug!(end, final_offset, "final size error");
                 return Err(TransportError::FINAL_SIZE_ERROR(""));
             }
