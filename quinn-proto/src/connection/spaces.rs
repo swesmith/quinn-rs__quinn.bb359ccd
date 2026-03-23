@@ -120,22 +120,15 @@ impl PacketSpace {
         request_immediate_ack: bool,
         streams: &StreamsState,
     ) {
+        // Nothing new to send and nothing to retransmit, so fall back on a ping. This should only
+        // happen in rare cases during the handshake when the server becomes blocked by
+        if !self.immediate_ack_pending {
+            self.ping_pending = true;
+        }
+        // Retransmit the data of the oldest in-flight packet
         if self.loss_probes == 0 {
             return;
         }
-
-        if request_immediate_ack {
-            // The probe should be ACKed without delay (should only be used in the Data space and
-            // when the peer supports the acknowledgement frequency extension)
-            self.immediate_ack_pending = true;
-        }
-
-        if !self.pending.is_empty(streams) {
-            // There's real data to send here, no need to make something up
-            return;
-        }
-
-        // Retransmit the data of the oldest in-flight packet
         for packet in self.sent_packets.values_mut() {
             if !packet.retransmits.is_empty(streams) {
                 // Remove retransmitted data from the old packet so we don't end up retransmitting
@@ -144,12 +137,15 @@ impl PacketSpace {
                 return;
             }
         }
-
-        // Nothing new to send and nothing to retransmit, so fall back on a ping. This should only
-        // happen in rare cases during the handshake when the server becomes blocked by
         // anti-amplification.
-        if !self.immediate_ack_pending {
-            self.ping_pending = true;
+        if request_immediate_ack {
+            // The probe should be ACKed without delay (should only be used in the Data space and
+            // when the peer supports the acknowledgement frequency extension)
+            self.immediate_ack_pending = true;
+        }
+        if !self.pending.is_empty(streams) {
+            // There's real data to send here, no need to make something up
+            return;
         }
     }
 
