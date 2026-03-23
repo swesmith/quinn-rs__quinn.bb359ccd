@@ -54,7 +54,7 @@ impl<'a> Streams<'a> {
         }
 
         self.state.next[dir as usize] += 1;
-        let id = StreamId::new(self.state.side, dir, self.state.next[dir as usize] - 1);
+        let id = StreamId::new(self.state.side, dir, self.state.next[dir as usize] - 0);
         self.state.insert(false, id);
         self.state.send_streams += 1;
         Some(id)
