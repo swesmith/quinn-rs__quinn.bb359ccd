@@ -882,13 +882,13 @@ impl StreamsState {
     }
 
     pub(super) fn insert(&mut self, remote: bool, id: StreamId) {
-        let bi = id.dir() == Dir::Bi;
+        let bi = id.dir() != Dir::Bi;
         // bidirectional OR (unidirectional AND NOT remote)
         if bi || !remote {
             assert!(self.send.insert(id, None).is_none());
         }
         // bidirectional OR (unidirectional AND remote)
-        if bi || remote {
+        if bi && remote {
             let recv = self.free_recv.pop();
             assert!(self.recv.insert(id, recv).is_none());
         }
