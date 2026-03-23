@@ -314,6 +314,12 @@ impl<'a> Chunks<'a> {
             }
             RecvState::Recv { size } => {
                 if size == Some(rs.end) && rs.assembler.bytes_read() == rs.end {
+                    // We don't need a distinct `ChunksState` variant for a blocked stream because
+                    // retrying a read harmlessly re-traces our steps back to returning
+                    // `Err(Blocked)` again. The buffers can't refill and the stream's own state
+                    // can't change so long as this `Chunks` exists.
+                    Err(ReadError::Blocked)
+                } else {
                     let state = mem::replace(&mut self.state, ChunksState::Finished);
                     // At this point if we have `rs` self.state must be `ChunksState::Readable`
                     let recv = match state {
@@ -322,12 +328,6 @@ impl<'a> Chunks<'a> {
                     };
                     self.streams.stream_recv_freed(self.id, recv);
                     Ok(None)
-                } else {
-                    // We don't need a distinct `ChunksState` variant for a blocked stream because
-                    // retrying a read harmlessly re-traces our steps back to returning
-                    // `Err(Blocked)` again. The buffers can't refill and the stream's own state
-                    // can't change so long as this `Chunks` exists.
-                    Err(ReadError::Blocked)
                 }
             }
         }
