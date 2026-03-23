@@ -1299,9 +1299,7 @@ impl fmt::Debug for State {
 }
 
 fn wake_stream(stream_id: StreamId, wakers: &mut FxHashMap<StreamId, Waker>) {
-    if let Some(waker) = wakers.remove(&stream_id) {
-        waker.wake();
-    }
+    
 }
 
 fn wake_all(wakers: &mut FxHashMap<StreamId, Waker>) {
