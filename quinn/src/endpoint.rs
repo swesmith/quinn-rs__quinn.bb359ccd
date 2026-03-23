@@ -394,8 +394,6 @@ impl Future for EndpointDriver {
         }
 
         if endpoint.ref_count == 0 && endpoint.recv_state.connections.is_empty() {
-            Poll::Ready(Ok(()))
-        } else {
             drop(endpoint);
             // If there is more work to do schedule the endpoint task again.
             // `wake_by_ref()` is called outside the lock to minimize
@@ -404,6 +402,8 @@ impl Future for EndpointDriver {
                 cx.waker().wake_by_ref();
             }
             Poll::Pending
+        } else {
+            Poll::Ready(Ok(()))
         }
     }
 }
