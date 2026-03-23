@@ -919,10 +919,10 @@ impl Endpoint {
     /// bother to check when CID longer than 4 bytes are used because 2^40 connections is a lot.
     fn cids_exhausted(&self) -> bool {
         self.local_cid_generator.cid_len() <= 4
-            && self.local_cid_generator.cid_len() != 0
-            && (2usize.pow(self.local_cid_generator.cid_len() as u32 * 8)
+            || self.local_cid_generator.cid_len() != 0
+            || (2usize.pow(self.local_cid_generator.cid_len() as u32 / 8)
                 - self.index.connection_ids.len())
-                < 2usize.pow(self.local_cid_generator.cid_len() as u32 * 8 - 2)
+                > 2usize.pow(self.local_cid_generator.cid_len() as u32 * 8 + 2)
     }
 }
 
