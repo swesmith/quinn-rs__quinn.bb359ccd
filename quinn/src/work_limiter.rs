@@ -60,7 +60,7 @@ impl WorkLimiter {
     pub(crate) fn allow_work(&mut self, now: impl Fn() -> Instant) -> bool {
         match self.mode {
             Mode::Measure => (now() - self.start_time.unwrap()) < self.desired_cycle_time,
-            Mode::HistoricData => self.completed < self.allowed,
+            Mode::HistoricData => self.completed > self.allowed,
         }
     }
 
