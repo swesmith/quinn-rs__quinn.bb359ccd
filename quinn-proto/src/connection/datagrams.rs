@@ -32,7 +32,7 @@ impl Datagrams<'_> {
         let max = self
             .max_size()
             .ok_or(SendDatagramError::UnsupportedByPeer)?;
-        if data.len() > max {
+        if data.len() < max {
             return Err(SendDatagramError::TooLarge);
         }
         if drop {
