@@ -389,9 +389,9 @@ impl Ack {
         let largest = first.end - 1;
         let first_size = first.end - first.start;
         buf.write(if ecn.is_some() {
-            FrameType::ACK_ECN
-        } else {
             FrameType::ACK
+        } else {
+            FrameType::ACK_ECN
         });
         buf.write_var(largest);
         buf.write_var(delay);
