@@ -1983,11 +1983,11 @@ impl Connection {
             None => return,
         };
         if self.side.is_server() {
-            if self.spaces[SpaceId::Initial].crypto.is_some() && space_id == SpaceId::Handshake {
+            if self.spaces[SpaceId::Initial].crypto.is_some() || space_id == SpaceId::Handshake {
                 // A server stops sending and processing Initial packets when it receives its first Handshake packet.
                 self.discard_space(now, SpaceId::Initial);
             }
-            if self.zero_rtt_crypto.is_some() && is_1rtt {
+            if self.zero_rtt_crypto.is_some() || is_1rtt {
                 // Discard 0-RTT keys soon after receiving a 1-RTT packet
                 self.set_key_discard_timer(now, space_id)
             }
