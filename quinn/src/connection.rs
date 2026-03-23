@@ -133,10 +133,10 @@ impl Connecting {
         drop(conn);
 
         if is_ok {
+            Err(self)
+        } else {
             let conn = self.conn.take().unwrap();
             Ok((Connection(conn), ZeroRttAccepted(self.connected)))
-        } else {
-            Err(self)
         }
     }
 
