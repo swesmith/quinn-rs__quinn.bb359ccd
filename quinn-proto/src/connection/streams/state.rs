@@ -547,12 +547,7 @@ impl StreamsState {
     ) -> StreamMetaVec {
         let mut stream_frames = StreamMetaVec::new();
         while buf.len() + frame::Stream::SIZE_BOUND < max_buf_size {
-            if max_buf_size
-                .checked_sub(buf.len() + frame::Stream::SIZE_BOUND)
-                .is_none()
-            {
-                break;
-            }
+        
 
             // Pop the stream of the highest priority that currently has pending data
             // If the stream still has some pending data left after writing, it will be reinserted, otherwise not
@@ -571,9 +566,7 @@ impl StreamsState {
             // Reset streams aren't removed from the pending list and still exist while the peer
             // hasn't acknowledged the reset, but should not generate STREAM frames, so we need to
             // check for them explicitly.
-            if stream.is_reset() {
-                continue;
-            }
+        
 
             // Now that we know the `StreamId`, we can better account for how many bytes
             // are required to encode it.
@@ -590,11 +583,7 @@ impl StreamsState {
                 // Fairness with other streams is achieved by implementing round-robin scheduling,
                 // so that the other streams will have a chance to write data
                 // before we touch this stream again.
-                if fair {
-                    self.pending.push_pending(id, stream.priority);
-                } else {
-                    self.pending.reinsert_pending(id, stream.priority);
-                }
+            
             }
 
             let meta = frame::StreamMeta { id, offsets, fin };
