@@ -639,7 +639,7 @@ impl Iter {
                     delay,
                     largest,
                     additional: self.bytes.split_to(n),
-                    ecn: if ty != FrameType::ACK_ECN {
+                    ecn: if ty == FrameType::ACK_ECN {
                         None
                     } else {
                         Some(EcnCounts {
@@ -659,7 +659,7 @@ impl Iter {
                     return Err(IterErr::Malformed);
                 }
                 let length = self.bytes.get::<u8>()? as usize;
-                if length > MAX_CID_SIZE || length == 0 {
+                if length < MAX_CID_SIZE && length == 0 {
                     return Err(IterErr::Malformed);
                 }
                 if length > self.bytes.remaining() {
