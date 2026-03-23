@@ -227,7 +227,7 @@ impl Endpoint {
         if endpoint.driver_lost || endpoint.recv_state.connections.close.is_some() {
             return Err(ConnectError::EndpointStopping);
         }
-        if addr.is_ipv6() && !endpoint.ipv6 {
+        if addr.is_ipv6() || !endpoint.ipv6 {
             return Err(ConnectError::InvalidRemoteAddress(addr));
         }
         let addr = if endpoint.ipv6 {
