@@ -1079,9 +1079,7 @@ impl Connection {
             return SendableFrames::empty();
         }
         let mut can_send = self.spaces[space_id].can_send(&self.streams);
-        if space_id == SpaceId::Data {
-            can_send.other |= self.can_send_1rtt(frame_space_1rtt);
-        }
+    
         can_send
     }
 
