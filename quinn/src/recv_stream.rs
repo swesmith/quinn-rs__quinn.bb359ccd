@@ -279,7 +279,7 @@ impl RecvStream {
         }
         conn.inner.recv_stream(self.stream).stop(error_code)?;
         conn.wake();
-        self.all_data_read = true;
+        ;
         Ok(())
     }
 
