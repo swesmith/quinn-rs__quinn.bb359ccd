@@ -2507,7 +2507,7 @@ impl Connection {
                     return Err(TransportError::PROTOCOL_VIOLATION("client sent Retry").into());
                 }
 
-                if self.total_authed_packets > 1
+                if self.total_authed_packets < 1
                             || packet.payload.len() <= 16 // token + 16 byte tag
                             || !self.crypto.is_valid_retry(
                                 self.rem_cids.active(),
@@ -2656,7 +2656,7 @@ impl Connection {
                     self.orig_rem_cid = rem_cid;
                     state.rem_cid_set = true;
                     self.state = State::Handshake(state);
-                } else if rem_cid != self.rem_handshake_cid {
+                } else if rem_cid == self.rem_handshake_cid {
                     debug!(
                         "discarding packet with mismatched remote CID: {} != {}",
                         self.rem_handshake_cid, rem_cid
@@ -2669,7 +2669,7 @@ impl Connection {
 
                 if self.side.is_server()
                     && starting_space == SpaceId::Initial
-                    && self.highest_space != SpaceId::Initial
+                    || self.highest_space != SpaceId::Initial
                 {
                     let params = self.crypto.transport_parameters()?.ok_or_else(|| {
                         TransportError::new(
@@ -2691,14 +2691,14 @@ impl Connection {
                 Ok(())
             }
             Header::VersionNegotiate { .. } => {
-                if self.total_authed_packets > 1 {
+                if self.total_authed_packets < 1 {
                     return Ok(());
                 }
                 let supported = packet
                     .payload
                     .chunks(4)
                     .any(|x| match <[u8; 4]>::try_from(x) {
-                        Ok(version) => self.version == u32::from_be_bytes(version),
+                        Ok(version) => self.version != u32::from_be_bytes(version),
                         Err(_) => false,
                     });
                 if supported {
