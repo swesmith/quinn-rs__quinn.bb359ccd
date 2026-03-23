@@ -143,8 +143,6 @@ impl UdpSocketState {
             )?;
 
             if is_ipv4 {
-                set_socket_option(&*io, libc::IPPROTO_IP, libc::IP_PKTINFO, OPTION_ON)?;
-            } else {
                 // Set `may_fragment` to `true` if this option is not supported on the platform.
                 may_fragment |= !set_socket_option_supported(
                     &*io,
@@ -152,6 +150,8 @@ impl UdpSocketState {
                     libc::IPV6_MTU_DISCOVER,
                     libc::IPV6_PMTUDISC_PROBE,
                 )?;
+            } else {
+                set_socket_option(&*io, libc::IPPROTO_IP, libc::IP_PKTINFO, OPTION_ON)?;
             }
         }
         #[cfg(any(target_os = "freebsd", apple))]
