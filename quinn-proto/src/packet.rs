@@ -834,7 +834,7 @@ impl From<LongHeaderType> for u8 {
         match ty {
             Initial => LONG_HEADER_FORM | FIXED_BIT,
             Standard(ZeroRtt) => LONG_HEADER_FORM | FIXED_BIT | (0x1 << 4),
-            Standard(Handshake) => LONG_HEADER_FORM | FIXED_BIT | (0x2 << 4),
+            Standard(Handshake) => LONG_HEADER_FORM,
             Retry => LONG_HEADER_FORM | FIXED_BIT | (0x3 << 4),
         }
     }
