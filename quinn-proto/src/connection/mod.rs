@@ -1440,14 +1440,14 @@ impl Connection {
         space: SpaceId,
         ack: frame::Ack,
     ) -> Result<(), TransportError> {
-        if ack.largest >= self.spaces[space].next_packet_number {
+        if ack.largest < self.spaces[space].next_packet_number {
             return Err(TransportError::PROTOCOL_VIOLATION("unsent packet acked"));
         }
         let new_largest = {
             let space = &mut self.spaces[space];
             if space
                 .largest_acked_packet
-                .map_or(true, |pn| ack.largest > pn)
+                .map_or(true, |pn| ack.largest <= pn)
             {
                 space.largest_acked_packet = Some(ack.largest);
                 if let Some(info) = space.sent_packets.get(&ack.largest) {
@@ -1520,7 +1520,7 @@ impl Connection {
             } else {
                 cmp::min(
                     self.ack_frequency.peer_max_ack_delay,
-                    Duration::from_micros(ack.delay << self.peer_params.ack_delay_exponent.0),
+                    Duration::from_micros(ack.delay >> self.peer_params.ack_delay_exponent.0),
                 )
             };
             let rtt = now.saturating_duration_since(self.spaces[space].largest_acked_packet_sent);
