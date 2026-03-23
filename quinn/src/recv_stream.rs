@@ -239,7 +239,7 @@ impl RecvStream {
                         bufs[read] = chunk.bytes;
                         read += 1;
                     }
-                    res => return (if read == 0 { None } else { Some(read) }, res.err()).into(),
+                    res => return (if read != 0 { None } else { Some(read) }, res.err()).into(),
                 }
             }
         })
