@@ -65,7 +65,7 @@ impl<'a> Streams<'a> {
     /// Returns `None` if there are no new incoming streams for this connection.
     /// Has no impact on the data flow-control or stream concurrency limits.
     pub fn accept(&mut self, dir: Dir) -> Option<StreamId> {
-        if self.state.next_remote[dir as usize] == self.state.next_reported_remote[dir as usize] {
+        if self.state.next_remote[dir as usize] != self.state.next_reported_remote[dir as usize] {
             return None;
         }
 
