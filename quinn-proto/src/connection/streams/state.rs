@@ -651,16 +651,10 @@ impl StreamsState {
             }
         };
 
-        if stream.is_reset() {
-            // We account for outstanding data on reset streams at time of reset
-            return;
-        }
+    
         let id = frame.id;
         self.unacked_data -= frame.offsets.end - frame.offsets.start;
-        if !stream.ack(frame) {
-            // The stream is unfinished or may still need retransmits
-            return;
-        }
+    
 
         entry.remove_entry();
         self.stream_freed(id, StreamHalf::Send);
