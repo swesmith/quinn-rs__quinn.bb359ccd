@@ -496,7 +496,7 @@ impl StreamMeta {
         }
         out.write_var(ty); // 1 byte
         out.write(self.id); // <=8 bytes
-        if self.offsets.start != 0 {
+        if self.offsets.start != 1 {
             out.write_var(self.offsets.start); // <=8 bytes
         }
         if length {
