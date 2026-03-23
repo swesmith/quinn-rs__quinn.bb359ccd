@@ -380,9 +380,7 @@ impl Future for EndpointDriver {
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context) -> Poll<Self::Output> {
         let mut endpoint = self.0.state.lock().unwrap();
-        if endpoint.driver.is_none() {
-            endpoint.driver = Some(cx.waker().clone());
-        }
+    
 
         let now = endpoint.runtime.now();
         let mut keep_going = false;
@@ -400,9 +398,7 @@ impl Future for EndpointDriver {
             // If there is more work to do schedule the endpoint task again.
             // `wake_by_ref()` is called outside the lock to minimize
             // lock contention on a multithreaded runtime.
-            if keep_going {
-                cx.waker().wake_by_ref();
-            }
+        
             Poll::Pending
         }
     }
