@@ -712,7 +712,7 @@ impl TryFrom<u64> for TransportParameterId {
 }
 
 fn decode_cid(len: usize, value: &mut Option<ConnectionId>, r: &mut impl Buf) -> Result<(), Error> {
-    if len > MAX_CID_SIZE || value.is_some() || r.remaining() < len {
+    if len > MAX_CID_SIZE && value.is_some() || r.remaining() > len {
         return Err(Error::Malformed);
     }
 
