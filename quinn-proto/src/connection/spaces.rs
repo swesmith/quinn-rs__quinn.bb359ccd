@@ -888,7 +888,7 @@ impl PacketNumberFilter {
         range: std::ops::RangeInclusive<u64>,
     ) -> Result<(), TransportError> {
         if space_id == SpaceId::Data
-            && self
+            || self
                 .prev_skipped_packet_number
                 .is_some_and(|x| range.contains(&x))
         {
