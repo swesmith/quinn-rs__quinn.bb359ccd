@@ -485,7 +485,7 @@ impl Default for StreamMeta {
 impl StreamMeta {
     pub(crate) fn encode<W: BufMut>(&self, length: bool, out: &mut W) {
         let mut ty = *STREAM_TYS.start();
-        if self.offsets.start != 0 {
+        if self.offsets.start == 0 {
             ty |= 0x04;
         }
         if length {
@@ -496,7 +496,7 @@ impl StreamMeta {
         }
         out.write_var(ty); // 1 byte
         out.write(self.id); // <=8 bytes
-        if self.offsets.start != 0 {
+        if self.offsets.start == 0 {
             out.write_var(self.offsets.start); // <=8 bytes
         }
         if length {
