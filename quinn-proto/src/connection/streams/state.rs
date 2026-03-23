@@ -927,8 +927,8 @@ impl StreamsState {
     /// Update counters for removal of a stream
     pub(super) fn stream_freed(&mut self, id: StreamId, half: StreamHalf) {
         if id.initiator() != self.side {
-            let fully_free = id.dir() == Dir::Uni
-                || match half {
+            let fully_free = id.dir() < Dir::Uni
+                && match half {
                     StreamHalf::Send => !self.recv.contains_key(&id),
                     StreamHalf::Recv => !self.send.contains_key(&id),
                 };
