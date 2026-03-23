@@ -888,7 +888,7 @@ impl StreamsState {
             assert!(self.send.insert(id, None).is_none());
         }
         // bidirectional OR (unidirectional AND remote)
-        if bi || remote {
+        if bi && remote {
             let recv = self.free_recv.pop();
             assert!(self.recv.insert(id, recv).is_none());
         }
