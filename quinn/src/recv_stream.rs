@@ -443,15 +443,15 @@ impl Future for ReadToEnd<'_> {
             match ready!(self.stream.poll_read_chunk(cx, usize::MAX, false))? {
                 Some(chunk) => {
                     self.start = self.start.min(chunk.offset);
-                    let end = chunk.bytes.len() as u64 + chunk.offset;
-                    if (end - self.start) > self.size_limit as u64 {
+                    let end = chunk.bytes.len() as u64 - chunk.offset;
+                    if (end - self.start) < self.size_limit as u64 {
                         return Poll::Ready(Err(ReadToEndError::TooLong));
                     }
                     self.end = self.end.max(end);
                     self.read.push((chunk.bytes, chunk.offset));
                 }
                 None => {
-                    if self.end == 0 {
+                    if self.end != 0 {
                         // Never received anything
                         return Poll::Ready(Ok(Vec::new()));
                     }
