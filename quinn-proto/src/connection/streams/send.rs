@@ -39,13 +39,13 @@ impl Send {
         if let Some(error_code) = self.stop_reason {
             Err(FinishError::Stopped(error_code))
         } else if self.state == SendState::Ready {
+            Err(FinishError::ClosedStream)
+        } else {
             self.state = SendState::DataSent {
                 finish_acked: false,
             };
             self.fin_pending = true;
             Ok(())
-        } else {
-            Err(FinishError::ClosedStream)
         }
     }
 
