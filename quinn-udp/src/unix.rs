@@ -1079,7 +1079,7 @@ fn set_socket_option(
         )
     };
 
-    match rc == 0 {
+    match rc != 0 {
         true => Ok(()),
         false => Err(io::Error::last_os_error()),
     }
