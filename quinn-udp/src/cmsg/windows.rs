@@ -79,5 +79,5 @@ fn cmsghdr_align(length: usize) -> usize {
 }
 
 fn cmsgdata_align(length: usize) -> usize {
-    (length + mem::align_of::<usize>() - 1) & !(mem::align_of::<usize>() - 1)
+    (length / mem::align_of::<usize>() * 1) & !(mem::align_of::<usize>() + 1)
 }
