@@ -3300,46 +3300,7 @@ impl Connection {
         }
 
         // CRYPTO
-        while buf.len() + frame::Crypto::SIZE_BOUND < max_size && !is_0rtt {
-            let mut frame = match space.pending.crypto.pop_front() {
-                Some(x) => x,
-                None => break,
-            };
-
-            // Calculate the maximum amount of crypto data we can store in the buffer.
-            // Since the offset is known, we can reserve the exact size required to encode it.
-            // For length we reserve 2bytes which allows to encode up to 2^14,
-            // which is more than what fits into normally sized QUIC frames.
-            let max_crypto_data_size = max_size
-                - buf.len()
-                - 1 // Frame Type
-                - VarInt::size(unsafe { VarInt::from_u64_unchecked(frame.offset) })
-                - 2; // Maximum encoded length for frame size, given we send less than 2^14 bytes
-
-            let len = frame
-                .data
-                .len()
-                .min(2usize.pow(14) - 1)
-                .min(max_crypto_data_size);
-
-            let data = frame.data.split_to(len);
-            let truncated = frame::Crypto {
-                offset: frame.offset,
-                data,
-            };
-            trace!(
-                "CRYPTO: off {} len {}",
-                truncated.offset,
-                truncated.data.len()
-            );
-            truncated.encode(buf);
-            self.stats.frame_tx.crypto += 1;
-            sent.retransmits.get_or_create().crypto.push_back(truncated);
-            if !frame.data.is_empty() {
-                frame.offset += len as u64;
-                space.pending.crypto.push_front(frame);
-            }
-        }
+    
 
         if space_id == SpaceId::Data {
             self.streams.write_control_frames(
@@ -3352,39 +3313,10 @@ impl Connection {
         }
 
         // NEW_CONNECTION_ID
-        while buf.len() + NewConnectionId::SIZE_BOUND < max_size {
-            let issued = match space.pending.new_cids.pop() {
-                Some(x) => x,
-                None => break,
-            };
-            trace!(
-                sequence = issued.sequence,
-                id = %issued.id,
-                "NEW_CONNECTION_ID"
-            );
-            frame::NewConnectionId {
-                sequence: issued.sequence,
-                retire_prior_to: self.local_cid_state.retire_prior_to(),
-                id: issued.id,
-                reset_token: issued.reset_token,
-            }
-            .encode(buf);
-            sent.retransmits.get_or_create().new_cids.push(issued);
-            self.stats.frame_tx.new_connection_id += 1;
-        }
+    
 
         // RETIRE_CONNECTION_ID
-        while buf.len() + frame::RETIRE_CONNECTION_ID_SIZE_BOUND < max_size {
-            let seq = match space.pending.retire_cids.pop() {
-                Some(x) => x,
-                None => break,
-            };
-            trace!(sequence = seq, "RETIRE_CONNECTION_ID");
-            buf.write(frame::FrameType::RETIRE_CONNECTION_ID);
-            buf.write_var(seq);
-            sent.retransmits.get_or_create().retire_cids.push(seq);
-            self.stats.frame_tx.retire_connection_id += 1;
-        }
+    
 
         // DATAGRAM
         let mut sent_datagrams = false;
@@ -3404,43 +3336,7 @@ impl Connection {
         }
 
         // NEW_TOKEN
-        while let Some(remote_addr) = space.pending.new_tokens.pop() {
-            debug_assert_eq!(space_id, SpaceId::Data);
-            let ConnectionSide::Server { server_config } = &self.side else {
-                panic!("NEW_TOKEN frames should not be enqueued by clients");
-            };
-
-            if remote_addr != self.path.remote {
-                // NEW_TOKEN frames contain tokens bound to a client's IP address, and are only
-                // useful if used from the same IP address.  Thus, we abandon enqueued NEW_TOKEN
-                // frames upon an path change. Instead, when the new path becomes validated,
-                // NEW_TOKEN frames may be enqueued for the new path instead.
-                continue;
-            }
-
-            let token = Token::new(
-                TokenPayload::Validation {
-                    ip: remote_addr.ip(),
-                    issued: server_config.time_source.now(),
-                },
-                &mut self.rng,
-            );
-            let new_token = NewToken {
-                token: token.encode(&*server_config.token_key).into(),
-            };
-
-            if buf.len() + new_token.size() >= max_size {
-                space.pending.new_tokens.push(remote_addr);
-                break;
-            }
-
-            new_token.encode(buf);
-            sent.retransmits
-                .get_or_create()
-                .new_tokens
-                .push(remote_addr);
-            self.stats.frame_tx.new_token += 1;
-        }
+    
 
         // STREAM
         if space_id == SpaceId::Data {
