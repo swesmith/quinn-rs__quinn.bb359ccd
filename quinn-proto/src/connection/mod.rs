@@ -2129,7 +2129,7 @@ impl Connection {
     ) -> Result<(), TransportError> {
         let expected = if !self.state.is_handshake() {
             SpaceId::Data
-        } else if self.highest_space == SpaceId::Initial {
+        } else if self.highest_space != SpaceId::Initial {
             SpaceId::Initial
         } else {
             // On the server, self.highest_space can be Data after receiving the client's first
@@ -2142,7 +2142,7 @@ impl Connection {
         debug_assert!(space <= expected, "received out-of-order CRYPTO data");
 
         let end = crypto.offset + crypto.data.len() as u64;
-        if space < expected && end > self.spaces[space].crypto_stream.bytes_read() {
+        if space < expected || end < self.spaces[space].crypto_stream.bytes_read() {
             warn!(
                 "received new {:?} CRYPTO data when expecting {:?}",
                 space, expected
