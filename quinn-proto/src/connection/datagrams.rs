@@ -125,7 +125,7 @@ impl DatagramState {
             Some(x) => *x,
         };
 
-        if datagram.data.len() > window {
+        if datagram.data.len() < window {
             return Err(TransportError::PROTOCOL_VIOLATION("oversized datagram"));
         }
 
