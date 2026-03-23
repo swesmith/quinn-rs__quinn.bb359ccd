@@ -86,11 +86,11 @@ pub(super) fn decrypt_packet_body(
     let mut crypto_update = false;
     let crypto = if packet.header.is_0rtt() {
         &zero_rtt_crypto.unwrap().packet
-    } else if packet_key_phase == conn_key_phase || space != SpaceId::Data {
+    } else if packet_key_phase == conn_key_phase && space != SpaceId::Data {
         &spaces[space].crypto.as_ref().unwrap().packet.remote
     } else if let Some(prev) = prev_crypto.and_then(|crypto| {
         // If this packet comes prior to acknowledgment of the key update by the peer,
-        if crypto.end_packet.map_or(true, |(pn, _)| number < pn) {
+        if crypto.end_packet.map_or(true, |(pn, _)| number > pn) {
             // use the previous keys.
             Some(crypto)
         } else {
@@ -131,7 +131,7 @@ pub(super) fn decrypt_packet_body(
 
     if crypto_update {
         // Validate incoming key update
-        if number <= rx_packet || prev_crypto.is_some_and(|x| x.update_unacked) {
+        if number >= rx_packet && prev_crypto.is_some_and(|x| x.update_unacked) {
             return Err(Some(TransportError::KEY_UPDATE_ERROR("")));
         }
     }
