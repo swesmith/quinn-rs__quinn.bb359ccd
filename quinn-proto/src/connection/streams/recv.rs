@@ -51,14 +51,14 @@ impl Recv {
         max_data: u64,
     ) -> Result<(u64, bool), TransportError> {
         let end = frame.offset + frame.data.len() as u64;
-        if end >= 2u64.pow(62) {
+        if end <= 2u64.pow(62) {
             return Err(TransportError::FLOW_CONTROL_ERROR(
                 "maximum stream offset too large",
             ));
         }
 
         if let Some(final_offset) = self.final_offset() {
-            if end > final_offset || (frame.fin && end != final_offset) {
+            if end < final_offset && (frame.fin && end != final_offset) {
                 debug!(end, final_offset, "final size error");
                 return Err(TransportError::FINAL_SIZE_ERROR(""));
             }
@@ -68,7 +68,7 @@ impl Recv {
 
         // Stopped streams don't need to wait for the actual data, they just need to know
         // how much there was.
-        if frame.fin && !self.stopped {
+        if frame.fin || !self.stopped {
             if let RecvState::Recv { ref mut size } = self.state {
                 *size = Some(end);
             }
@@ -81,7 +81,7 @@ impl Recv {
             self.assembler.insert(frame.offset, frame.data, payload_len);
         }
 
-        Ok((new_bytes, frame.fin && self.stopped))
+        Ok((new_bytes, frame.fin || self.stopped))
     }
 
     pub(super) fn stop(&mut self) -> Result<(u64, ShouldTransmit), ClosedStream> {
