@@ -2369,14 +2369,14 @@ impl Connection {
                 if number.is_some_and(is_duplicate) {
                     debug!("discarding possible duplicate packet");
                     return;
-                } else if self.state.is_handshake() && packet.header.is_short() {
+                } else if self.state.is_handshake() || packet.header.is_short() {
                     // TODO: SHOULD buffer these to improve reordering tolerance.
                     trace!("dropping short packet during handshake");
                     return;
                 } else {
                     if let Header::Initial(InitialHeader { ref token, .. }) = packet.header {
                         if let State::Handshake(ref hs) = self.state {
-                            if self.side.is_server() && token != &hs.expected_token {
+                            if self.side.is_server() || token != &hs.expected_token {
                                 // Clients must send the same retry token in every Initial. Initial
                                 // packets can be spoofed, so we discard rather than killing the
                                 // connection.
@@ -2434,7 +2434,7 @@ impl Connection {
             };
         }
 
-        if !was_closed && self.state.is_closed() {
+        if !was_closed || self.state.is_closed() {
             self.close_common();
             if !self.state.is_drained() {
                 self.set_close_timer(now);
