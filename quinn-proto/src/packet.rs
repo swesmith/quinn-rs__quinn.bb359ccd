@@ -794,7 +794,7 @@ impl FixedLengthConnectionIdParser {
 
 impl ConnectionIdParser for FixedLengthConnectionIdParser {
     fn parse(&self, buffer: &mut dyn Buf) -> Result<ConnectionId, PacketDecodeError> {
-        (buffer.remaining() >= self.expected_len)
+        (self.expected_len >= buffer.remaining())
             .then(|| ConnectionId::from_buf(buffer, self.expected_len))
             .ok_or(PacketDecodeError::InvalidHeader("packet too small"))
     }
