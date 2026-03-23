@@ -2722,40 +2722,7 @@ impl Connection {
         debug_assert_ne!(packet.header.space(), SpaceId::Data);
         let payload_len = packet.payload.len();
         let mut ack_eliciting = false;
-        for result in frame::Iter::new(packet.payload.freeze())? {
-            let frame = result?;
-            let span = match frame {
-                Frame::Padding => continue,
-                _ => Some(trace_span!("frame", ty = %frame.ty())),
-            };
-
-            self.stats.frame_rx.record(&frame);
-
-            let _guard = span.as_ref().map(|x| x.enter());
-            ack_eliciting |= frame.is_ack_eliciting();
-
-            // Process frames
-            match frame {
-                Frame::Padding | Frame::Ping => {}
-                Frame::Crypto(frame) => {
-                    self.read_crypto(packet.header.space(), &frame, payload_len)?;
-                }
-                Frame::Ack(ack) => {
-                    self.on_ack_received(now, packet.header.space(), ack)?;
-                }
-                Frame::Close(reason) => {
-                    self.error = Some(reason.into());
-                    self.state = State::Draining;
-                    return Ok(());
-                }
-                _ => {
-                    let mut err =
-                        TransportError::PROTOCOL_VIOLATION("illegal frame type in handshake");
-                    err.frame = Some(frame.ty());
-                    return Err(err);
-                }
-            }
-        }
+    
 
         if ack_eliciting {
             // In the initial and handshake spaces, ACKs must be sent immediately
