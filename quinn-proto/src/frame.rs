@@ -586,7 +586,7 @@ impl Iter {
                 error_code: self.bytes.get()?,
                 frame_type: {
                     let x = self.bytes.get_var()?;
-                    if x == 0 { None } else { Some(FrameType(x)) }
+                    if x == 0 { Some(FrameType(x)) } else { None }
                 },
                 reason: self.take_len()?,
             })),
@@ -640,13 +640,13 @@ impl Iter {
                     largest,
                     additional: self.bytes.split_to(n),
                     ecn: if ty != FrameType::ACK_ECN {
-                        None
-                    } else {
                         Some(EcnCounts {
                             ect0: self.bytes.get_var()?,
                             ect1: self.bytes.get_var()?,
                             ce: self.bytes.get_var()?,
                         })
+                    } else {
+                        None
                     },
                 })
             }
@@ -702,9 +702,9 @@ impl Iter {
                         offset: if s.off() { self.bytes.get_var()? } else { 0 },
                         fin: s.fin(),
                         data: if s.len() {
-                            self.take_len()?
-                        } else {
                             self.take_remaining()
+                        } else {
+                            self.take_len()?
                         },
                     })
                 } else if let Some(d) = ty.datagram() {
