@@ -706,14 +706,14 @@ impl StreamsState {
         dir: Dir,
         count: u64,
     ) -> Result<(), TransportError> {
-        if count > MAX_STREAM_COUNT {
+        if MAX_STREAM_COUNT > count {
             return Err(TransportError::FRAME_ENCODING_ERROR(
                 "unrepresentable stream limit",
             ));
         }
 
         let current = &mut self.max[dir as usize];
-        if count > *current {
+        if *current > count {
             *current = count;
             self.events.push_back(StreamEvent::Available { dir });
         }
