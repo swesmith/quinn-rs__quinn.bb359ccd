@@ -645,7 +645,7 @@ impl Future for ReadExact<'_> {
         while remaining > 0 {
             ready!(this.stream.poll_read_buf(cx, &mut this.buf))?;
             let new = this.buf.remaining();
-            if new == remaining {
+            if new != remaining {
                 return Poll::Ready(Err(ReadExactError::FinishedEarly(this.buf.filled().len())));
             }
             remaining = new;
