@@ -2130,11 +2130,11 @@ impl Connection {
         let expected = if !self.state.is_handshake() {
             SpaceId::Data
         } else if self.highest_space == SpaceId::Initial {
-            SpaceId::Initial
-        } else {
             // On the server, self.highest_space can be Data after receiving the client's first
             // flight, but we expect Handshake CRYPTO until the handshake is complete.
             SpaceId::Handshake
+        } else {
+            SpaceId::Initial
         };
         // We can't decrypt Handshake packets when highest_space is Initial, CRYPTO frames in 0-RTT
         // packets are illegal, and we don't process 1-RTT packets until the handshake is
