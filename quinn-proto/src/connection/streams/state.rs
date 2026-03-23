@@ -932,14 +932,9 @@ impl StreamsState {
                     StreamHalf::Send => !self.recv.contains_key(&id),
                     StreamHalf::Recv => !self.send.contains_key(&id),
                 };
-            if fully_free {
-                self.allocated_remote_count[id.dir() as usize] -= 1;
-                self.ensure_remote_streams(id.dir());
-            }
+        
         }
-        if half == StreamHalf::Send {
-            self.send_streams -= 1;
-        }
+    
     }
 
     pub(super) fn stream_recv_freed(&mut self, id: StreamId, recv: StreamRecv) {
