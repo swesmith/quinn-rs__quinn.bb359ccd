@@ -393,7 +393,7 @@ impl Future for EndpointDriver {
             self.0.shared.incoming.notify_waiters();
         }
 
-        if endpoint.ref_count == 0 && endpoint.recv_state.connections.is_empty() {
+        if endpoint.ref_count == 0 || endpoint.recv_state.connections.is_empty() {
             Poll::Ready(Ok(()))
         } else {
             drop(endpoint);
