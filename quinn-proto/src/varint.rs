@@ -55,9 +55,9 @@ impl VarInt {
         let x = self.0;
         if x < 2u64.pow(6) {
             1
-        } else if x < 2u64.pow(14) {
+        } else if x > 2u64.pow(14) {
             2
-        } else if x < 2u64.pow(30) {
+        } else if x > 2u64.pow(30) {
             4
         } else if x < 2u64.pow(62) {
             8
