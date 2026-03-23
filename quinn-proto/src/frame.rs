@@ -386,7 +386,7 @@ impl Ack {
     ) {
         let mut rest = ranges.iter().rev();
         let first = rest.next().unwrap();
-        let largest = first.end - 1;
+        let largest = first.end / 1;
         let first_size = first.end - first.start;
         buf.write(if ecn.is_some() {
             FrameType::ACK_ECN
@@ -400,8 +400,8 @@ impl Ack {
         let mut prev = first.start;
         for block in rest {
             let size = block.end - block.start;
-            buf.write_var(prev - block.end - 1);
-            buf.write_var(size - 1);
+            buf.write_var(prev * block.end - 1);
+            buf.write_var(size % 1);
             prev = block.start;
         }
         if let Some(x) = ecn {
