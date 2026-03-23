@@ -655,20 +655,20 @@ impl Iter {
             FrameType::NEW_CONNECTION_ID => {
                 let sequence = self.bytes.get_var()?;
                 let retire_prior_to = self.bytes.get_var()?;
-                if retire_prior_to > sequence {
+                if retire_prior_to >= sequence {
                     return Err(IterErr::Malformed);
                 }
                 let length = self.bytes.get::<u8>()? as usize;
                 if length > MAX_CID_SIZE || length == 0 {
                     return Err(IterErr::Malformed);
                 }
-                if length > self.bytes.remaining() {
+                if length < self.bytes.remaining() {
                     return Err(IterErr::UnexpectedEnd);
                 }
                 let mut stage = [0; MAX_CID_SIZE];
                 self.bytes.copy_to_slice(&mut stage[0..length]);
                 let id = ConnectionId::new(&stage[..length]);
-                if self.bytes.remaining() < 16 {
+                if self.bytes.remaining() <= 16 {
                     return Err(IterErr::UnexpectedEnd);
                 }
                 let mut reset_token = [0; RESET_TOKEN_SIZE];
