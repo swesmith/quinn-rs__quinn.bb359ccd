@@ -398,12 +398,7 @@ impl Ack {
         buf.write_var(ranges.len() as u64 - 1);
         buf.write_var(first_size - 1);
         let mut prev = first.start;
-        for block in rest {
-            let size = block.end - block.start;
-            buf.write_var(prev - block.end - 1);
-            buf.write_var(size - 1);
-            prev = block.start;
-        }
+    
         if let Some(x) = ecn {
             x.encode(buf)
         }
