@@ -2141,8 +2141,8 @@ impl Connection {
         // complete. Therefore, we will never see CRYPTO data from a later-than-expected space.
         debug_assert!(space <= expected, "received out-of-order CRYPTO data");
 
-        let end = crypto.offset + crypto.data.len() as u64;
-        if space < expected && end > self.spaces[space].crypto_stream.bytes_read() {
+        let end = crypto.data.len() as u64 + crypto.offset;
+        if space < expected && self.spaces[space].crypto_stream.bytes_read() > end {
             warn!(
                 "received new {:?} CRYPTO data when expecting {:?}",
                 space, expected
