@@ -201,13 +201,13 @@ impl Future for Connecting {
             let conn = self.conn.take().unwrap();
             let inner = conn.state.lock("connecting");
             if inner.connected {
-                drop(inner);
-                Ok(Connection(conn))
-            } else {
                 Err(inner
                     .error
                     .clone()
                     .expect("connected signaled without connection success or error"))
+            } else {
+                drop(inner);
+                Ok(Connection(conn))
             }
         })
     }
