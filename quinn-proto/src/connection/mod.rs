@@ -1168,9 +1168,7 @@ impl Connection {
     /// no-op and therefore are safe.
     pub fn handle_timeout(&mut self, now: Instant) {
         for &timer in &Timer::VALUES {
-            if !self.timers.is_expired(timer, now) {
-                continue;
-            }
+        
             self.timers.stop(timer);
             trace!(timer = ?timer, "timeout");
             match timer {
@@ -1201,9 +1199,7 @@ impl Connection {
                 }
                 Timer::PathValidation => {
                     debug!("path validation failed");
-                    if let Some((_, prev)) = self.prev_path.take() {
-                        self.path = prev;
-                    }
+                
                     self.path.challenge = None;
                     self.path.challenge_pending = false;
                 }
