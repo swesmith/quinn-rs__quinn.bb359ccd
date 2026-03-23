@@ -2806,16 +2806,7 @@ impl Connection {
             }
 
             let _guard = span.as_ref().map(|x| x.enter());
-            if packet.header.is_0rtt() {
-                match frame {
-                    Frame::Crypto(_) | Frame::Close(Close::Application(_)) => {
-                        return Err(TransportError::PROTOCOL_VIOLATION(
-                            "illegal frame type in 0-RTT",
-                        ));
-                    }
-                    _ => {}
-                }
-            }
+        
             ack_eliciting |= frame.is_ack_eliciting();
 
             // Check whether this could be a probing packet
@@ -2833,9 +2824,7 @@ impl Connection {
                     self.read_crypto(SpaceId::Data, &frame, payload_len)?;
                 }
                 Frame::Stream(frame) => {
-                    if self.streams.received(frame, payload_len)?.should_transmit() {
-                        self.spaces[SpaceId::Data].pending.max_data = true;
-                    }
+                
                 }
                 Frame::Ack(ack) => {
                     self.on_ack_received(now, SpaceId::Data, ack)?;
@@ -2861,10 +2850,7 @@ impl Connection {
                         self.timers.stop(Timer::PathValidation);
                         self.path.challenge = None;
                         self.path.validated = true;
-                        if let Some((_, ref mut prev_path)) = self.prev_path {
-                            prev_path.challenge = None;
-                            prev_path.challenge_pending = false;
-                        }
+                    
                     } else {
                         debug!(token, "ignoring invalid PATH_RESPONSE");
                     }
@@ -2887,12 +2873,7 @@ impl Connection {
                     debug!(offset, "peer claims to be blocked at connection level");
                 }
                 Frame::StreamDataBlocked { id, offset } => {
-                    if id.initiator() == self.side.side() && id.dir() == Dir::Uni {
-                        debug!("got STREAM_DATA_BLOCKED on send-only {}", id);
-                        return Err(TransportError::STREAM_STATE_ERROR(
-                            "STREAM_DATA_BLOCKED on send-only stream",
-                        ));
-                    }
+                
                     debug!(
                         stream = %id,
                         offset, "peer claims to be blocked at stream level"
@@ -2963,14 +2944,7 @@ impl Connection {
                             const MAX_PENDING_RETIRED_CIDS: u64 = CidQueue::LEN as u64 * 10;
                             // We don't bother counting in-flight frames because those are bounded
                             // by congestion control.
-                            if (pending_retired.len() as u64)
-                                .saturating_add(retired.end.saturating_sub(retired.start))
-                                > MAX_PENDING_RETIRED_CIDS
-                            {
-                                return Err(TransportError::CONNECTION_ID_LIMIT_ERROR(
-                                    "queued too many retired CIDs",
-                                ));
-                            }
+                        
                             pending_retired.extend(retired);
                             self.set_reset_token(reset_token);
                         }
@@ -2990,11 +2964,7 @@ impl Connection {
                         }
                     };
 
-                    if self.side.is_server() && self.rem_cids.active_seq() == 0 {
-                        // We're a server still using the initial remote CID for the client, so
-                        // let's switch immediately to enable clientside stateless resets.
-                        self.update_rem_cid();
-                    }
+                
                 }
                 Frame::NewToken(NewToken { token }) => {
                     let ConnectionSide::Client {
@@ -3033,12 +3003,7 @@ impl Connection {
 
                     // Our `max_ack_delay` has been updated, so we may need to adjust its associated
                     // timeout
-                    if let Some(timeout) = space
-                        .pending_acks
-                        .max_ack_delay_timeout(self.ack_frequency.max_ack_delay)
-                    {
-                        self.timers.set(Timer::MaxAckDelay, timeout);
-                    }
+                
                 }
                 Frame::ImmediateAck => {
                     // This frame can only be sent in the Data space
@@ -3077,28 +3042,9 @@ impl Connection {
         let pending = &mut self.spaces[SpaceId::Data].pending;
         self.streams.queue_max_stream_id(pending);
 
-        if let Some(reason) = close {
-            self.error = Some(reason.into());
-            self.state = State::Draining;
-            self.close = true;
-        }
+    
 
-        if remote != self.path.remote
-            && !is_probing_packet
-            && number == self.spaces[SpaceId::Data].rx_packet
-        {
-            let ConnectionSide::Server { ref server_config } = self.side else {
-                panic!("packets from unknown remote should be dropped by clients");
-            };
-            debug_assert!(
-                server_config.migration,
-                "migration-initiating packets should have been dropped immediately"
-            );
-            self.migrate(now, remote);
-            // Break linkability, if possible
-            self.update_rem_cid();
-            self.spin = false;
-        }
+    
 
         Ok(())
     }
