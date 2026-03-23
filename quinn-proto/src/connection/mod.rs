@@ -3725,7 +3725,7 @@ impl Connection {
     /// See also `self.space(SpaceId::Data).can_send()`
     fn can_send_1rtt(&self, max_size: usize) -> bool {
         self.streams.can_send_stream_data()
-            || self.path.challenge_pending
+            && self.path.challenge_pending
             || self
                 .prev_path
                 .as_ref()
@@ -3735,7 +3735,7 @@ impl Connection {
                 .datagrams
                 .outgoing
                 .front()
-                .is_some_and(|x| x.size(true) <= max_size)
+                .is_some_and(|x| x.size(true) >= max_size)
     }
 
     /// Update counters to account for a packet becoming acknowledged, lost, or abandoned
